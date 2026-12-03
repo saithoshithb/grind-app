@@ -101,10 +101,11 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 <div id="flash" hidden role="status"></div>
 <script>
 {
-const KEY='gymplan.v1',REST_MS=180000;
-// Exercise id = weekday + "-" + index in e. Never reorder or delete; append and use o for display order.
+const KEY='gymplan.v1',SKEY='gymplan.sched',REST_MS=180000;
+// Exercise id = plan key + "-" + index in e. Never reorder or delete; append and use o for display order.
+// Plan keys are the original weekdays so old logs keep their ids. Flag 's' = timed hold, 'b' = bodyweight reps: no kg field.
 const P={
- 1:{n:'Legs',c:'blue',e:[['Squat or leg press'],['Romanian deadlift'],['Walking lunges or split squats'],['Leg curl'],['Leg extension'],['Standing calf raise'],['Cable crunch'],['Plank','s'],['Hanging leg raise'],['Pallof press'],['Side plank','s'],['Back extensions']]},
+ 1:{n:'Legs',c:'blue',e:[['Squat or leg press'],['Romanian deadlift'],['Walking lunges or split squats'],['Leg curl'],['Leg extension'],['Standing calf raise'],['Cable crunch'],['Plank','s'],['Hanging leg raise','b'],['Pallof press'],['Side plank','s'],['Back extensions']]},
  3:{n:'Push',c:'red',e:[['Bench press'],['Incline dumbbell press'],['Overhead shoulder press'],['Lateral raises'],['Triceps pushdown'],['Overhead triceps extension'],['Cable chest fly']],o:[0,1,6,2,3,4,5]},
  5:{n:'Pull',c:'green',e:[['Lat pulldown or pull-ups'],['Barbell or cable row'],['One-arm dumbbell row'],['Face pulls'],['Dumbbell curl'],['Hammer curl'],['Wrist curls'],['Reverse curls']]}
 };
@@ -122,14 +123,21 @@ const fd=s=>{const d=parse(s);return DN[d.getDay()]+' '+d.getDate()+' '+MO[d.get
 const fw=m=>{const d=parse(m);return d.getDate()+' '+MO[d.getMonth()]};
 
 let L={};try{L=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let S={};try{S=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
 let tab='plan',sel=today(),sub='',pulseSel='',PH={},tEnd=0,tInt;
+// Freeze past days at their current type so changing the weekly schedule never rewrites history.
+function setSched(n,k){const t=today();for(const s of Object.keys(L))if(s<t&&!L[s].p)L[s].p=planOf(s);S[n]=k;save();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){flash('Couldn’t save. Download a backup.')}}
 function flash(m){const f=$('#flash');f.textContent=m;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>f.hidden=true,2600)}
 const day=s=>L[s]||(L[s]={});
+const TYPES=[['1','Legs'],['3','Push'],['5','Pull'],['c','Cardio']];
+// Day type: per-date choice, else the weekly schedule, else the original default.
+const planOf=s=>{const x=L[s]||{},n=wd(s);return x.p||S[n]||(P[n]?String(n):'c')};
+const defOf=s=>{const n=wd(s);return S[n]||(P[n]?String(n):'c')};
 const sets=(s,id)=>day(s)[id]||(day(s)[id]=[{w:'',r:'',d:0},{w:'',r:'',d:0}]);
 const cardio=s=>day(s).c||(day(s).c={t:'',m:'',d:0});
 
-function dayDone(s){const x=L[s]||{},n=wd(s),p=P[n];
+function dayDone(s){const x=L[s]||{},n=planOf(s),p=P[n];
  if(p)return p.e.every((_,i)=>{const a=x[n+'-'+i];return !!(a&&a[0]&&a[0].d&&a[1]&&a[1].d)});
  return !!(x.rest||(x.c&&x.c.d))}
 const full=s=>dayDone(s)&&CK.every(([a])=>((L[s]||{}).k||{})[a]);
@@ -152,14 +160,14 @@ function last(s,id){const k=Object.keys(L).filter(k=>k<s&&L[k][id]&&L[k][id].som
 function hero(c,name,txt,pct){const C=2*Math.PI*26,p=Math.round(pct*100);
  return `<section class="hero c-${c}"><div><small>${fd(sel)}</small><h2>${name}</h2><p>${txt}</p></div><svg class="ring" viewBox="0 0 66 66" role="img" aria-label="${p}% done"><circle class="bgc" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${p}%</text></svg></section>`}
 
-function strengthV(p){const n=wd(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i);let dn=0;
+function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i);let dn=0;
  p.e.forEach((_,i)=>(x[n+'-'+i]||[]).forEach(z=>dn+=z.d?1:0));
  let h=hero(p.c,p.n,`${p.e.length} exercises · 2 sets to failure, ~10 reps`,dn/(p.e.length*2));
  ord.forEach(i=>{const id=n+'-'+i,[nm,u]=p.e[i],a=x[id]||[{},{}],lt=last(sel,id);
   h+=`<div class="card"><h3>${nm}</h3>`;
-  if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u?' s':'')).join(' · ')}</div>`;
+  if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u==='s'?' s':'')).join(' · ')}</div>`;
   [0,1].forEach(j=>{const z=a[j]||{};
-   h+=`<div class="set"><span class="lb">Set ${j+1}</span><input data-id="${id}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="kg" value="${esc(z.w)}" aria-label="${nm} set ${j+1} weight"><span class="by">×</span><input data-id="${id}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${u?'sec':'reps'}" value="${esc(z.r)}" aria-label="${nm} set ${j+1} ${u?'seconds':'reps'}"><button class="chk${z.d?' on':''}" id="c${id}-${j}" data-a="set" data-id="${id}" data-j="${j}" role="checkbox" aria-checked="${!!z.d}" aria-label="${nm} set ${j+1} done"></button></div>`});
+   h+=`<div class="set"><span class="lb">Set ${j+1}</span>${u?'':`<input data-id="${id}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="kg" value="${esc(z.w)}" aria-label="${nm} set ${j+1} weight"><span class="by">×</span>`}<input data-id="${id}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${u==='s'?'sec':'reps'}" value="${esc(z.r)}" aria-label="${nm} set ${j+1} ${u==='s'?'seconds':'reps'}"><button class="chk${z.d?' on':''}" id="c${id}-${j}" data-a="set" data-id="${id}" data-j="${j}" role="checkbox" aria-checked="${!!z.d}" aria-label="${nm} set ${j+1} done"></button></div>`});
   if(!u&&a.every(z=>+z.r>=12))h+='<p class="hint">Both sets hit 12+ reps. Add weight next time.</p>';
   h+='</div>'});
  return h}
@@ -180,7 +188,9 @@ function planV(){const m=monday(sel),t=today(),w=weekInfo(m);
   h+=`<button class="d${s===sel?' sel':''}${s===t?' now':''}" data-a="day" data-s="${s}" aria-label="${fd(s)}"><span>${DN[wd(s)][0]}</span><b>${parse(s).getDate()}</b>${mk}</button>`}
  h+='<button class="nv" data-a="wk" data-n="7" aria-label="Next week">›</button></div>';
  h+=`<div class="banner ${w.s}">${w.s==='ok'?'✓ Perfect week':w.s==='x'?'✗ Week lost: '+w.r.join(', '):'Week in progress'+(w.r.length?' · '+w.r[0]:'')}</div>`;
- const p=P[wd(sel)];
+ const pk=planOf(sel),p=P[pk];
+ h+=`<div class="chips" role="group" aria-label="Day type">${TYPES.map(([k,t])=>`<button class="chip${pk===k?' on':''}" data-a="pt" data-k="${k}" aria-pressed="${pk===k}">${t}</button>`).join('')}</div>`;
+ if(pk!==defOf(sel))h+=`<button class="btn ghost" data-a="ps" style="margin-bottom:8px">Make ${TYPES.find(([k])=>k===pk)[1]} every ${DN[wd(sel)]}</button>`;
  return h+(p?strengthV(p):cardioV())+checkV()}
 
 function weeksV(){const cur=monday(today()),ks=Object.keys(L).sort();
@@ -226,10 +236,12 @@ function resize(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
 const DAY_RE=/^\d{4}-\d\d-\d\d$/;
 async function restore(b){if(!b||b.v!==1||!b.log||typeof b.log!=='object')throw new Error('bad');
  for(const[d,v]of Object.entries(b.log))if(DAY_RE.test(d)&&v&&typeof v==='object')L[d]=Object.assign({},L[d],v);
+ if(b.sched&&typeof b.sched==='object')for(const[n,k]of Object.entries(b.sched))if(/^[0-6]$/.test(n)&&TYPES.some(([x])=>x===k))S[n]=k;
+ try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}
  save();
  for(const[k,v]of Object.entries(b.photos||{}))if(DAY_RE.test(k)&&typeof v==='string'&&v.startsWith('data:image/'))await putPhoto(k,v)}
 function download(){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),log:L,photos:PH})],{type:'application/json'}));
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),log:L,sched:S,photos:PH})],{type:'application/json'}));
  a.download='grind-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
@@ -241,6 +253,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'set':{const z=sets(sel,b.dataset.id)[b.dataset.j];z.d=z.d?0:1;save();if(z.d){startRest();pulseSel=b.id}break}
   case 'cd':{const c=cardio(sel);c.d=c.d?0:1;save();if(c.d)pulseSel=b.id;break}
   case 'ct':cardio(sel).t=b.dataset.t;save();break;
+  case 'pt':day(sel).p=b.dataset.k;save();break;
+  case 'ps':setSched(wd(sel),planOf(sel));break;
   case 'rest':{const x=day(sel);if(x.rest)delete x.rest;else x.rest=1;save();break}
   case 'ck':{const k=day(sel).k||(day(sel).k={}),n=b.dataset.k;k[n]=k[n]?0:1;save();if(k[n])pulseSel=b.id;break}
   case 'ov':$('#ov img').src=PH[b.dataset.k];$('#ov').hidden=false;return;
@@ -265,7 +279,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document
 
 render();loadPhotos().then(render);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__grind={weekInfo,streak,dayDone,setLog:o=>{L=o;render()}};
+window.__grind={weekInfo,streak,dayDone,planOf,setLog:o=>{L=o;render()}};
 }
 </script>
 </body>
