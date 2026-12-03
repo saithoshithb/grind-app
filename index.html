@@ -59,6 +59,7 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .ring circle{fill:none;stroke-width:6}.ring .bgc{stroke:#ffffff45}
 .ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .4s}
 .ring text{fill:#fff;font:600 15px Barlow,system-ui,sans-serif}
+.tro3 canvas{display:block;margin:0 auto 10px;touch-action:pan-y;cursor:grab}
 .h3{position:relative;width:84px;height:84px;flex:none}.h3 canvas{display:block}
 .h3 span{position:absolute;left:0;right:0;bottom:-4px;text-align:center;color:#fff;font:600 13px Barlow,system-ui,sans-serif}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
@@ -138,7 +139,7 @@ const fw=m=>{const d=parse(m);return d.getDate()+' '+MO[d.getMonth()]};
 
 let L={};try{L=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
-let H3=null,rot=0,skipClick=0,dg=null;const STEP=360/7,RAD=80;
+let H3=null,TR=null,rot=0,skipClick=0,dg=null;const STEP=360/7,RAD=80;
 let tab='plan',sel=today(),sub='',pulseSel='',PH={},tEnd=0,tInt;
 // Freeze past days at their current type so changing the weekly schedule never rewrites history.
 function setSched(n,k){const t=today();for(const s of Object.keys(L))if(s<t&&!L[s].p)L[s].p=planOf(s);S[n]=k;save();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
@@ -218,7 +219,7 @@ function planV(){const m=monday(sel),t=today(),w=weekInfo(m),flat=matchMedia('(p
 function weeksV(){const cur=monday(today()),ks=Object.keys(L).sort();
  let m=ks.length?monday(ks[0]):cur;if(m>cur)m=cur;
  const rows=[];for(;m<=cur;m=addD(m,7))rows.unshift(m);
- return `<div class="big"><b>🔥 ${streak()}</b><div class="sub">week streak</div></div>`+rows.map(m=>{const w=weekInfo(m);
+ return `<div class="big"><b>🔥 ${streak()}</b><div class="sub">week streak</div></div><div class="tro"></div>`+rows.map(m=>{const w=weekInfo(m);
   return `<div class="card"><div class="row"><span>Week of ${fw(m)}${m===cur?' (this week)':''}</span><i class="mk ${w.s==='ok'?'full':w.s==='x'?'miss':''}" style="font-size:18px">${w.s==='ok'?'✓':w.s==='x'?'✗':'…'}</i></div>${w.r.length?`<div class="sub">${w.r.join(' · ')}</div>`:''}</div>`}).join('')}
 
 function photosV(){
@@ -233,6 +234,7 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('#main').innerHTML=tab==='plan'?planV():tab==='weeks'?weeksV():photosV();
  const rg=$('.hero .ring');if(H3&&rg){rg.replaceWith(H3.el);H3.set(rg.dataset.k,+rg.dataset.p,rg.getAttribute('aria-label'))}
+ const tp=$('.tro');if(TR&&tp){tp.replaceWith(TR.el);TR.set(streak())}
  const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}}
 
@@ -253,7 +255,8 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 async function load3D(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return;
-  H3=make3D(await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'));render()}catch(e){H3=null}}
+  const T=await import(THREE_URL);H3=make3D(T);TR=makeTrophy(T);render()}catch(e){H3=TR=null}}
+const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 function make3D(T){
  const S=84,wrap=document.createElement('div'),lab=document.createElement('span');wrap.className='h3';wrap.setAttribute('role','img');
  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(S,S);r.localClippingEnabled=true;
@@ -283,7 +286,35 @@ function make3D(T){
  const wake=()=>{if(!run&&kind){run=1;requestAnimationFrame(frame)}};
  return{el:wrap,M,plane,wake,set(k,p,label){if(k!==kind){if(kind)sc.remove(M[kind].o);sc.add(M[k].o);kind=k;cur=p}
   tgt=p;lab.textContent=Math.round(p*100)+'%';wrap.setAttribute('aria-label',label);wake()}}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H3)H3.wake()});
+// Streak trophy: one block per perfect week. New blocks since the last visit drop in with a bounce.
+function makeTrophy(T){
+ // shortcut: canvas size is fixed at creation; resize handling if people rotate tablets.
+ const W=Math.min(innerWidth-28,492),HT=240,el=document.createElement('div');el.className='tro3';el.setAttribute('aria-hidden','true');
+ const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,HT);el.append(r.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,W/HT,.1,300),stack=new T.Group();
+ sc.add(new T.AmbientLight(0xffffff,1.4),stack);const dl=new T.DirectionalLight(0xffffff,2.2);dl.position.set(3,6,4);sc.add(dl);
+ const base=new T.Mesh(new T.CylinderGeometry(1.4,1.6,.3,40),new T.MeshLambertMaterial({color:0x5a606b}));base.position.y=-.15;stack.add(base);
+ const geo=new T.BoxGeometry(1.6,.42,1.6),cols=[0x2f6fe4,0xdf4438,0x1d9351,0xd98d0f].map(c=>new T.MeshLambertMaterial({color:c}));
+ const BH=.46,MAX=40,SK='gymplan.trophy',blocks=[],drops=[];let spin=0,vel=.01,drag=null,last=0,run=0;
+ const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
+ const fit=n=>{const h=Math.max(1.6,n*BH+.4);cam.position.set(0,h*.5+1.6,Math.max(6.5,h*1.45+2));cam.lookAt(0,h*.42,0)};
+ function frame(t){if(!el.isConnected||document.hidden){run=0;return}requestAnimationFrame(frame);if(t-last<32)return;last=t;
+  if(!drag){spin+=vel;vel+=(.01-vel)*.03}stack.rotation.y=spin;
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i],p=Math.min(1,Math.max(0,(t-d.t0)/900));d.b.visible=t>=d.t0;d.b.position.y=d.b.userData.y+5*(1-bounce(p));if(p===1)drops.splice(i,1)}
+  r.render(sc,cam)}
+ const wake=()=>{if(!run){run=1;requestAnimationFrame(frame)}};
+ const cv=r.domElement;let lx=0;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,s:spin};lx=e.clientX;vel=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;spin=drag.s+(e.clientX-drag.x)*.012;vel=(e.clientX-lx)*.012;lx=e.clientX});
+ const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ function set(n){n=Math.min(n,MAX);let seen=null;try{seen=localStorage.getItem(SK)}catch(e){}seen=seen==null?n:+seen;
+  while(blocks.length>n)stack.remove(blocks.pop());
+  const now=performance.now();let k=0;
+  for(let i=blocks.length;i<n;i++){const b=new T.Mesh(geo,cols[i%4]);b.rotation.y=i*.2;b.userData.y=i*BH+BH/2;b.position.y=b.userData.y;
+   if(i>=seen)drops.push({b,t0:now+300+k++*400});stack.add(b);blocks.push(b)}
+  try{localStorage.setItem(SK,n)}catch(e){}fit(n);wake()}
+ return{el,set,wake,blocks,drops,frame:t=>frame(t)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){H3&&H3.wake();TR&&TR.wake()}});
 
 let dbp;
 const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('gymplan',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
@@ -357,7 +388,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 document.addEventListener('touchstart',()=>{},{passive:true});// lets iOS show :active presses
 render();loadPhotos().then(render);(window.requestIdleCallback||setTimeout)(()=>load3D());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__grind={weekInfo,streak,dayDone,planOf,make3D,setLog:o=>{L=o;render()}};
+window.__grind={weekInfo,streak,dayDone,planOf,make3D,makeTrophy,setLog:o=>{L=o;render()}};
 }
 </script>
 </body>
