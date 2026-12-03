@@ -170,7 +170,8 @@ header{gap:6px}
 .btn.danger{color:var(--bad);border-color:#e5484d66}.btn.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
 .chips{align-items:center}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}.chips.scroll::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap}
+.chip{white-space:nowrap;flex:none}/* keep full width; scroll rows slide instead of squeezing */
+.chips.scroll{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.chips.scroll .chip{scroll-snap-align:center}
 .tools{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;min-height:40px}
 .pill svg{color:var(--sel)}
@@ -424,6 +425,7 @@ function photosV(){
 const head=(t,s)=>`<div class="shh"><div><h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}</div><button class="ib" data-a="shx" aria-label="Close">${ic(I_X,18)}</button></div>`;
 function exRows(){const inl=C.w[planOf(sel)].x,q=shq.trim().toLowerCase();
  const all=[...Object.entries(EX),...Object.entries(C.cx)].filter(([,e])=>(shg==='All'||e.g===shg)&&(!q||e.n.toLowerCase().includes(q)));
+ if(!all.length&&shg==='Custom'&&!q)return '<p class="sub empty">No custom exercises yet.</p>';
  if(!all.length)return `<p class="sub empty">No exercises match. <button class="lnk" data-a="sh" data-k="custom">Create ${q?'“'+esc(shq.trim())+'”':'a custom one'}</button></p>`;
  return all.map(([id,e])=>{const on=inl.includes(id);return `<button class="exr${on?' in':''}" id="r-${id}" data-a="xtog" data-id="${id}" aria-pressed="${on}"><span><b>${esc(e.n)}</b><small>${e.g}${e.u==='s'?' · Timed':e.u==='b'?' · Reps only':''}</small></span><i>${ic(on?I_OK:I_PLUS,16)}</i></button>`}).join('')}
 function sheetV(){const k=planOf(sel);
@@ -454,6 +456,7 @@ function render(){
  const tp=$('.tro'),sk=streak();if(TR&&tp&&sk){tp.replaceWith(TR.el);TR.set(sk)}else if(TR&&!sk)TR.set(0)// no empty plinth at streak 0
  const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}
+ const ac=$('.chips.scroll .chip.on');if(ac){const r=ac.parentNode;r.scrollLeft=ac.offsetLeft-(r.clientWidth-ac.offsetWidth)/2}
  if(focusSel){const el=$(focusSel);focusSel='';if(el){el.focus();el.select&&el.select()}}}
 
 function tick(){const ms=tEnd-Date.now();if(ms<=0){stopRest();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return}
