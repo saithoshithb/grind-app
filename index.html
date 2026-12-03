@@ -40,6 +40,14 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .d.now b{color:var(--blue)}
 .mk{height:16px;font-style:normal;font-size:13px;font-weight:700;line-height:16px;color:var(--mute)}
 .mk.full{color:var(--ok)}.mk.miss{color:var(--bad)}
+.car{flex:1;height:106px;perspective:560px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.r3{position:relative;width:64px;height:88px;margin:9px auto;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.r3.drag{transition:none}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;color:#fff;font-size:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:.72;box-shadow:0 4px 10px #0003}
+.dc b{font-size:24px;font-weight:600;line-height:1.1}
+.dc .mk,.dc .mk.full,.dc .mk.miss{color:#fff}
+.dc.sel{opacity:1;outline:3px solid var(--ink);outline-offset:3px}
+.dc.now b{text-decoration:underline;text-underline-offset:3px}
 .banner{font-size:14px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;color:var(--mute)}
 .banner.ok{color:var(--ok);border-color:currentColor}.banner.x{color:var(--bad)}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:18px;color:#fff;margin-bottom:12px}
@@ -124,6 +132,7 @@ const fw=m=>{const d=parse(m);return d.getDate()+' '+MO[d.getMonth()]};
 
 let L={};try{L=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
+let rot=0,skipClick=0,dg=null;const STEP=360/7,RAD=80;
 let tab='plan',sel=today(),sub='',pulseSel='',PH={},tEnd=0,tInt;
 // Freeze past days at their current type so changing the weekly schedule never rewrites history.
 function setSched(n,k){const t=today();for(const s of Object.keys(L))if(s<t&&!L[s].p)L[s].p=planOf(s);S[n]=k;save();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
@@ -181,9 +190,16 @@ function checkV(){const k=(L[sel]||{}).k||{};
  return '<div class="card" style="margin-top:10px"><h3>Daily checklist</h3>'+[['auto','Workout done',dayDone(sel)],...CK.map(([a,b])=>[a,b,k[a]])].map(([a,b,v])=>
  `<div class="row"><span>${b}</span><button class="chk${v?' on':''}" id="k${a}" data-a="ck" data-k="${a}" role="checkbox" aria-checked="${!!v}" aria-label="${b}"${a==='auto'?' disabled':''}></button></div>`).join('')+'</div>'}
 
-function planV(){const m=monday(sel),t=today(),w=weekInfo(m);
+function planV(){const m=monday(sel),t=today(),w=weekInfo(m),flat=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let h='<div class="strip"><button class="nv" data-a="wk" data-n="-7" aria-label="Previous week">‹</button>';
- for(let i=0;i<7;i++){const s=addD(m,i);
+ // 3D ring: card i sits at i*STEP; the ring turns so the selected day faces front.
+ if(!flat){let tg=-((wd(sel)+6)%7)*STEP;tg=rot+((tg-rot)%360+540)%360-180;
+  h+=`<div class="car"><div class="r3" data-t="${tg}" style="transform:translateZ(-${RAD}px) rotateY(${rot}deg)">`;
+  for(let i=0;i<7;i++){const s=addD(m,i),pk=planOf(s),c=P[pk]?P[pk].c:'amber';
+   const mk=dayDone(s)?`<i class="mk${full(s)?' full':''}">✓</i>`:s<t?'<i class="mk miss">✗</i>':'<i class="mk"></i>';
+   h+=`<button class="dc c-${c}${s===sel?' sel':''}${s===t?' now':''}" data-a="day" data-s="${s}" aria-label="${fd(s)}, ${TYPES.find(([k])=>k===pk)[1]}" style="transform:rotateY(${i*STEP}deg) translateZ(${RAD}px)"><span>${DN[wd(s)]}</span><b>${parse(s).getDate()}</b>${mk}</button>`}
+  h+='</div></div>'}
+ else for(let i=0;i<7;i++){const s=addD(m,i);
   const mk=dayDone(s)?`<i class="mk${full(s)?' full':''}">✓</i>`:s<t?'<i class="mk miss">✗</i>':'<i class="mk"></i>';
   h+=`<button class="d${s===sel?' sel':''}${s===t?' now':''}" data-a="day" data-s="${s}" aria-label="${fd(s)}"><span>${DN[wd(s)][0]}</span><b>${parse(s).getDate()}</b>${mk}</button>`}
  h+='<button class="nv" data-a="wk" data-n="7" aria-label="Next week">›</button></div>';
@@ -210,6 +226,7 @@ function render(){
  $('#fire').textContent='🔥 '+streak();
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('#main').innerHTML=tab==='plan'?planV():tab==='weeks'?weeksV():photosV();
+ const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}}
 
 const fmt=ms=>{const s=Math.ceil(ms/1000);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
@@ -244,6 +261,13 @@ function download(){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),log:L,sched:S,photos:PH})],{type:'application/json'}));
  a.download='grind-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 
+// Drag the ring: only the ring's transform changes per frame; snapping selects the front day.
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.car');if(c)dg={x:e.clientX,r:rot,m:0,el:c.firstChild}});
+document.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x;if(Math.abs(dx)>8)dg.m=1;
+ if(dg.m){dg.el.classList.add('drag');rot=dg.r+dx*.6;dg.el.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}});
+function endDrag(){if(dg&&dg.m){skipClick=Date.now()+350;sel=addD(monday(sel),((Math.round(-rot/STEP))%7+7)%7);render()}dg=null}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('click',e=>{if(Date.now()<skipClick){skipClick=0;e.stopPropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,wasOk=weekInfo(monday(sel)).s==='ok';
  switch(a){
