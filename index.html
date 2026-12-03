@@ -11,19 +11,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night-gym control panel. IDEA: dark device tiles with dot-matrix readouts (refs: dark AIoT dashboard + glowing nav pill).
    COLOUR: near-black, orange = done, purple glow = selected, day colours (blue legs, red push, green pull, amber cardio) as accent glows.
-   TYPE: Doto (dot-matrix numbers/titles) + Manrope. LAYOUT: one phone column. */
+   TYPE: Space Grotesk (titles/numbers, tabular) + Manrope. LAYOUT: one phone column. */
 :root{--bg:#0b0b0c;--card:#141416;--card2:#1c1c1f;--ink:#ecebe8;--mute:#8b8b92;--line:#2a2a2f;--field:#1e1e21;--ok:#ff5a1f;--bad:#e5484d;
  --blue:#4d8dff;--red:#ff5a4e;--green:#34d17a;--amber:#ffb224;--acc:#ff5a1f;--sel:#b04cff;color-scheme:dark;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html{background:var(--bg)}
 body{font:16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);max-width:520px;margin:0 auto;padding:0 14px 110px;-webkit-tap-highlight-color:transparent;overflow-x:clip}
-h1,h2,.big b{font-family:Doto,system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
-button,label.btn{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,.big b,.dc b{font-variant-numeric:tabular-nums}
+h1,h2,.big b{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
+button,label.btn{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 input{font:inherit;font-size:16px;color:var(--ink)}
 header{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
@@ -85,7 +86,7 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
 .chip{padding:8px 15px;border-radius:99px;background:var(--field);font-weight:500;min-height:40px}
 .chip.on{background:var(--ink);color:var(--bg)}
-.btn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--field);font-weight:600;text-align:center}
+.btn,label.btn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--field);font-weight:600;text-align:center}
 .btn.pri{background:var(--ink);color:var(--bg)}
 .btn.ghost{background:none;color:var(--mute)}
 .big{text-align:center;padding:18px 0 22px}.big b{font-size:clamp(56px,18vw,80px);line-height:1}
@@ -108,8 +109,8 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 html{background:radial-gradient(120% 55% at 25% -8%,#ff7a3d26,transparent 60%),radial-gradient(70% 45% at 105% 0%,#b04cff18,transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
 body{background:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-header h1{font-size:32px;letter-spacing:.14em;font-weight:800}
-#fire{font-family:Doto,monospace;font-weight:800;font-size:19px}
+header h1{font-size:32px;letter-spacing:.14em;font-weight:700}
+#fire{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:19px}
 nav{background:var(--card);border:1px solid #ffffff0f;border-radius:18px;padding:4px;box-shadow:0 8px 20px #0007}
 nav button{position:relative;border-radius:14px;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
 nav button[aria-selected=true]{color:#fff;background:linear-gradient(90deg,#b04cff33,#b04cff08);box-shadow:inset 0 0 0 1px #b04cff99,0 0 18px #b04cff40}
@@ -117,19 +118,19 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:6px;top
 .card,.banner,.hero.hero{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid #ffffff0d;box-shadow:0 12px 26px #0009,inset 0 1px 0 #ffffff0a}
 .card{border-radius:20px}
 .card h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:#d9d8d4}
-.card h3 .no{font-family:Doto,monospace;font-style:normal;font-weight:800;color:var(--mute);margin-right:8px}
+.card h3 .no{font-family:"Space Grotesk",system-ui,sans-serif;font-style:normal;font-weight:700;color:var(--mute);margin-right:8px}
 .set input{background:#0e0e10;border-color:var(--line);font-variant-numeric:tabular-nums}
 .c-blue{--hc:var(--blue)}.c-red{--hc:var(--red)}.c-green{--hc:var(--green)}.c-amber{--hc:var(--amber)}
 .hero.hero{color:var(--ink);border-radius:22px;background:radial-gradient(90% 130% at 100% 0%,color-mix(in srgb,var(--hc) 30%,transparent),transparent 65%),linear-gradient(180deg,var(--card2),var(--card))}
 .hero small{color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-size:12px;opacity:1}
-.hero h2{font-size:42px;font-weight:800;color:var(--hc);text-shadow:0 0 18px color-mix(in srgb,var(--hc) 55%,transparent)}
+.hero h2{font-size:42px;font-weight:700;color:var(--hc);text-shadow:0 0 18px color-mix(in srgb,var(--hc) 55%,transparent)}
 .hero p{color:var(--mute);opacity:1}
 .ring .bgc{stroke:#ffffff50;stroke-width:3;stroke-dasharray:.1 5.4;stroke-linecap:round}
 .ring .fg{stroke:var(--hc);filter:drop-shadow(0 0 4px var(--hc))}
-.ring text,.h3 span{fill:var(--ink);color:var(--ink);font-family:Doto,monospace;font-weight:800}
+.ring text,.h3 span{fill:var(--ink);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700}
 .dc.dc{background:linear-gradient(180deg,#26262a,#141416);color:var(--ink);border:1px solid #ffffff14;box-shadow:inset 0 3px 0 var(--hc),0 8px 16px #0009;opacity:.8}
 .dc span{color:var(--hc);letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700}
-.dc b{font-family:Doto,monospace;font-weight:800}
+.dc b{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700}
 .dc .mk{color:var(--mute)}.dc .mk.full{color:var(--ok)}.dc .mk.miss{color:var(--bad)}
 .dc.sel.sel{opacity:1;outline:0;box-shadow:inset 0 3px 0 var(--hc),inset 0 0 0 1px #b04cffbb,0 0 22px #b04cff66}
 .d.sel{background:#b04cff1f;box-shadow:inset 0 0 0 1px #b04cffaa,0 0 14px #b04cff44}
@@ -140,10 +141,13 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:6px;top
 .btn.ghost{border-color:transparent}
 .chk.on{--sh:#9c3410;box-shadow:0 3px 0 var(--sh),0 0 14px #ff5a1f66}
 .banner{border-radius:14px}
-.big b{font-weight:800;text-shadow:0 0 24px #ff5a1f55}
+.big b{font-weight:700;text-shadow:0 0 24px #ff5a1f55}
+.big b{display:inline-flex;align-items:center;gap:.12em;font-variant-numeric:tabular-nums}.big .fl{font-size:.6em;line-height:1}
+.mk.wm{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--field);font-size:16px;line-height:1}
+.mk.wm.full{background:#ff5a1f22;box-shadow:0 0 12px #ff5a1f33}.mk.wm.miss{background:#e5484d1f}
 .big .sub{letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 #rest{background:#141416ee;color:var(--ink);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#rest b{color:var(--acc);font-family:Doto,monospace;font-weight:800}
+#rest b{color:var(--acc);font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700}
 #flash{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -222,7 +226,7 @@ function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i
  let h=hero(p.c,p.n,`${p.e.length} exercises · 2 sets to failure, ~10 reps`,dn/(p.e.length*2));
  ord.forEach((i,k)=>{const id=n+'-'+i,[nm,u]=p.e[i],a=x[id]||[{},{}],lt=last(sel,id);
   h+=`<div class="card ex"><h3><i class="no">${String(k+1).padStart(2,'0')}</i>${nm}</h3>`;
-  if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u==='s'?' s':'')).join(' · ')}</div>`;
+  if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w&&!u?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u==='s'?' s':'')).join(' · ')}</div>`;
   [0,1].forEach(j=>{const z=a[j]||{};
    h+=`<div class="set"><span class="lb">Set ${j+1}</span>${u?'':`<input data-id="${id}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="kg" value="${esc(z.w)}" aria-label="${nm} set ${j+1} weight"><span class="by">×</span>`}<input data-id="${id}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${u==='s'?'sec':'reps'}" value="${esc(z.r)}" aria-label="${nm} set ${j+1} ${u==='s'?'seconds':'reps'}"><button class="chk${z.d?' on':''}" id="c${id}-${j}" data-a="set" data-id="${id}" data-j="${j}" role="checkbox" aria-checked="${!!z.d}" aria-label="${nm} set ${j+1} done"></button></div>`});
   if(!u&&a.every(z=>+z.r>=12))h+='<p class="hint">Both sets hit 12+ reps. Add weight next time.</p>';
@@ -260,8 +264,8 @@ function planV(){const m=monday(sel),t=today(),w=weekInfo(m),flat=matchMedia('(p
 function weeksV(){const cur=monday(today()),ks=Object.keys(L).sort();
  let m=ks.length?monday(ks[0]):cur;if(m>cur)m=cur;
  const rows=[];for(;m<=cur;m=addD(m,7))rows.unshift(m);
- return `<div class="big"><b>🔥 ${streak()}</b><div class="sub">week streak</div></div><div class="tro"></div>`+rows.map(m=>{const w=weekInfo(m);
-  return `<div class="card"><div class="row"><span>Week of ${fw(m)}${m===cur?' (this week)':''}</span><i class="mk ${w.s==='ok'?'full':w.s==='x'?'miss':''}" style="font-size:18px">${w.s==='ok'?'✓':w.s==='x'?'✗':'…'}</i></div>${w.r.length?`<div class="sub">${w.r.join(' · ')}</div>`:''}</div>`}).join('')}
+ return `<div class="big"><b><span class="fl" aria-hidden="true">🔥</span>${streak()}</b><div class="sub">week streak</div></div><div class="tro"></div>`+rows.map(m=>{const w=weekInfo(m);
+  return `<div class="card"><div class="row"><span>Week of ${fw(m)}${m===cur?' (this week)':''}</span><i class="mk wm ${w.s==='ok'?'full':w.s==='x'?'miss':''}" aria-label="${w.s==='ok'?'Perfect week':w.s==='x'?'Week lost':'In progress'}">${w.s==='ok'?'✓':w.s==='x'?'✗':'…'}</i></div>${w.r.length?`<div class="sub">${w.r.join(' · ')}</div>`:''}</div>`}).join('')}
 
 function photosV(){
  if(sub==='backup')return `<div class="card"><h3>Backup</h3><p class="sub" style="margin:4px 0 12px">One file with your workout log and photos. Keep it somewhere safe, and restore it on a new phone.</p><button class="btn pri" data-a="dl">Download backup</button><label class="btn" style="margin-top:8px">Restore backup<input type="file" accept="application/json,.json" id="rsIn" hidden></label></div><button class="btn ghost" data-a="back">Back to photos</button>`;
@@ -275,7 +279,7 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('#main').innerHTML=tab==='plan'?planV():tab==='weeks'?weeksV():photosV();
  const rg=$('.hero .ring');if(H3&&rg){rg.replaceWith(H3.el);H3.set(rg.dataset.k,+rg.dataset.p,rg.getAttribute('aria-label'),rg.dataset.c)}
- const tp=$('.tro');if(TR&&tp){tp.replaceWith(TR.el);TR.set(streak())}
+ const tp=$('.tro'),sk=streak();if(TR&&tp&&sk){tp.replaceWith(TR.el);TR.set(sk)}else if(TR&&!sk)TR.set(0)// no empty plinth at streak 0
  const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}}
 

@@ -1,5 +1,5 @@
 // Network-first with cache fallback; no-cache revalidates so updates show on the next open. Bump C if the asset list changes.
-const C='grind-v9',A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const C='grind-v10',A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 // Three.js for the 3D hero and trophy. Added separately so a CDN hiccup can't break install. Must match THREE_URL in index.html.
 const X='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A).then(()=>c.add(X).catch(()=>{}))).then(()=>self.skipWaiting())));
