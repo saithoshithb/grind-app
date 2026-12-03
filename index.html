@@ -68,12 +68,16 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .lb{width:40px;flex:none;font-size:13px;color:var(--mute)}
 .set input{width:0;flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--field);text-align:center}
 .by{color:var(--mute)}
-.chk{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background .15s,border-color .15s}
-.chk.on{background:var(--ok);border-color:var(--ok)}
+.chk{--sh:var(--line);width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:var(--card);
+ box-shadow:0 3px 0 var(--sh),0 5px 8px #0002;transition:background .15s,border-color .15s,transform .08s,box-shadow .08s}
+.chk:not(:disabled):active{transform:translateY(3px) scale(.96);box-shadow:0 0 0 var(--sh),0 1px 2px #0002}
+.chk.on{--sh:#0d6a37;background:var(--ok);border-color:var(--ok)}
+.chk:disabled{box-shadow:none}
+.ex{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s linear}
 .chk.on::after{content:"";width:12px;height:7px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
 .chk:disabled{cursor:default}
 .pulse{animation:pulse .5s ease-out}
-@keyframes pulse{from{box-shadow:0 0 0 0 var(--ok)}to{box-shadow:0 0 0 12px transparent}}
+@keyframes pulse{from{box-shadow:0 3px 0 var(--sh),0 0 0 0 var(--ok)}to{box-shadow:0 3px 0 var(--sh),0 0 0 12px transparent}}
 .hint{margin-top:8px;font-size:13px;color:var(--ok)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
 .row+.row{border-top:1px solid var(--line)}
@@ -175,7 +179,7 @@ function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i
  p.e.forEach((_,i)=>(x[n+'-'+i]||[]).forEach(z=>dn+=z.d?1:0));
  let h=hero(p.c,p.n,`${p.e.length} exercises · 2 sets to failure, ~10 reps`,dn/(p.e.length*2));
  ord.forEach(i=>{const id=n+'-'+i,[nm,u]=p.e[i],a=x[id]||[{},{}],lt=last(sel,id);
-  h+=`<div class="card"><h3>${nm}</h3>`;
+  h+=`<div class="card ex"><h3>${nm}</h3>`;
   if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u==='s'?' s':'')).join(' · ')}</div>`;
   [0,1].forEach(j=>{const z=a[j]||{};
    h+=`<div class="set"><span class="lb">Set ${j+1}</span>${u?'':`<input data-id="${id}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="kg" value="${esc(z.w)}" aria-label="${nm} set ${j+1} weight"><span class="by">×</span>`}<input data-id="${id}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${u==='s'?'sec':'reps'}" value="${esc(z.r)}" aria-label="${nm} set ${j+1} ${u==='s'?'seconds':'reps'}"><button class="chk${z.d?' on':''}" id="c${id}-${j}" data-a="set" data-id="${id}" data-j="${j}" role="checkbox" aria-checked="${!!z.d}" aria-label="${nm} set ${j+1} done"></button></div>`});
@@ -186,7 +190,7 @@ function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i
 function cardioV(){const x=L[sel]||{},c=x.c||{};
  if(x.rest)return hero('amber','Rest day','Recovery counts too.',1)+'<button class="btn" data-a="rest">Switch back to cardio</button>';
  return hero('amber','Cardio',esc(c.t||'Pick a type')+(c.m?' · '+esc(c.m)+' min':''),c.d?1:0)+
- `<div class="card"><div class="chips">${CT.map(t=>`<button class="chip${c.t===t?' on':''}" data-a="ct" data-t="${t}" aria-pressed="${c.t===t}">${t}</button>`).join('')}</div><div class="set"><span class="lb">Time</span><input data-f="m" inputmode="numeric" placeholder="minutes" value="${esc(c.m)}" aria-label="Cardio minutes"><button class="chk${c.d?' on':''}" id="ccard" data-a="cd" role="checkbox" aria-checked="${!!c.d}" aria-label="Cardio done"></button></div></div><button class="btn" data-a="rest">Make it a rest day</button>`}
+ `<div class="card ex"><div class="chips">${CT.map(t=>`<button class="chip${c.t===t?' on':''}" data-a="ct" data-t="${t}" aria-pressed="${c.t===t}">${t}</button>`).join('')}</div><div class="set"><span class="lb">Time</span><input data-f="m" inputmode="numeric" placeholder="minutes" value="${esc(c.m)}" aria-label="Cardio minutes"><button class="chk${c.d?' on':''}" id="ccard" data-a="cd" role="checkbox" aria-checked="${!!c.d}" aria-label="Cardio done"></button></div></div><button class="btn" data-a="rest">Make it a rest day</button>`}
 
 function checkV(){const k=(L[sel]||{}).k||{};
  return '<div class="card" style="margin-top:10px"><h3>Daily checklist</h3>'+[['auto','Workout done',dayDone(sel)],...CK.map(([a,b])=>[a,b,k[a]])].map(([a,b,v])=>
@@ -340,6 +344,17 @@ document.addEventListener('change',async e=>{const t=e.target,f=t.files&&t.files
 $('#ov').addEventListener('click',()=>{$('#ov').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement.matches('input'))render()});
 
+// Card tilt: one pair of CSS vars, written at most once per frame. Phone motion, or the mouse on desktop. Max 6°.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ let q=0,rx=0,ry=0,bb=null,bg=0;const cl=v=>Math.max(-6,Math.min(6,v));
+ const put=(x,y)=>{rx=cl(x);ry=cl(y);if(!q){q=1;requestAnimationFrame(()=>{q=0;const st=document.documentElement.style;st.setProperty('--rx',rx.toFixed(2)+'deg');st.setProperty('--ry',ry.toFixed(2)+'deg')})}};
+ if(matchMedia('(hover: hover) and (pointer: fine)').matches)addEventListener('mousemove',e=>put((.5-e.clientY/innerHeight)*12,(e.clientX/innerWidth-.5)*12));
+ else{const D=window.DeviceOrientationEvent;
+  // Neutral pose drifts toward how the phone is held, so cards settle flat when it is still.
+  const on=e=>{if(e.beta==null)return;if(bb==null){bb=e.beta;bg=e.gamma}bb+=(e.beta-bb)*.03;bg+=(e.gamma-bg)*.03;put((e.beta-bb)*.5,(e.gamma-bg)*.5)};
+  if(D&&typeof D.requestPermission==='function')document.addEventListener('click',()=>D.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',on)}).catch(()=>{}),{once:true});
+  else if(D)addEventListener('deviceorientation',on)}}
+document.addEventListener('touchstart',()=>{},{passive:true});// lets iOS show :active presses
 render();loadPhotos().then(render);(window.requestIdleCallback||setTimeout)(()=>load3D());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__grind={weekInfo,streak,dayDone,planOf,make3D,setLog:o=>{L=o;render()}};
