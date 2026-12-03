@@ -59,6 +59,8 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .ring circle{fill:none;stroke-width:6}.ring .bgc{stroke:#ffffff45}
 .ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .4s}
 .ring text{fill:#fff;font:600 15px Barlow,system-ui,sans-serif}
+.h3{position:relative;width:84px;height:84px;flex:none}.h3 canvas{display:block}
+.h3 span{position:absolute;left:0;right:0;bottom:-4px;text-align:center;color:#fff;font:600 13px Barlow,system-ui,sans-serif}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
 .card h3{font-size:16px;font-weight:600}
 .sub{font-size:13px;color:var(--mute)}
@@ -132,7 +134,7 @@ const fw=m=>{const d=parse(m);return d.getDate()+' '+MO[d.getMonth()]};
 
 let L={};try{L=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
-let rot=0,skipClick=0,dg=null;const STEP=360/7,RAD=80;
+let H3=null,rot=0,skipClick=0,dg=null;const STEP=360/7,RAD=80;
 let tab='plan',sel=today(),sub='',pulseSel='',PH={},tEnd=0,tInt;
 // Freeze past days at their current type so changing the weekly schedule never rewrites history.
 function setSched(n,k){const t=today();for(const s of Object.keys(L))if(s<t&&!L[s].p)L[s].p=planOf(s);S[n]=k;save();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
@@ -167,7 +169,7 @@ function streak(t=today()){let m=monday(t),w=weekInfo(m,t),n=0;
 function last(s,id){const k=Object.keys(L).filter(k=>k<s&&L[k][id]&&L[k][id].some(z=>z.w||z.r)).sort().pop();return k&&L[k][id]}
 
 function hero(c,name,txt,pct){const C=2*Math.PI*26,p=Math.round(pct*100);
- return `<section class="hero c-${c}"><div><small>${fd(sel)}</small><h2>${name}</h2><p>${txt}</p></div><svg class="ring" viewBox="0 0 66 66" role="img" aria-label="${p}% done"><circle class="bgc" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${p}%</text></svg></section>`}
+ return `<section class="hero c-${c}"><div><small>${fd(sel)}</small><h2>${name}</h2><p>${txt}</p></div><svg class="ring" data-k="${c==='amber'?'shoe':'db'}" data-p="${pct}" viewBox="0 0 66 66" role="img" aria-label="${p}% done"><circle class="bgc" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${p}%</text></svg></section>`}
 
 function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i);let dn=0;
  p.e.forEach((_,i)=>(x[n+'-'+i]||[]).forEach(z=>dn+=z.d?1:0));
@@ -226,6 +228,7 @@ function render(){
  $('#fire').textContent='🔥 '+streak();
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('#main').innerHTML=tab==='plan'?planV():tab==='weeks'?weeksV():photosV();
+ const rg=$('.hero .ring');if(H3&&rg){rg.replaceWith(H3.el);H3.set(rg.dataset.k,+rg.dataset.p,rg.getAttribute('aria-label'))}
  const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}}
 
@@ -241,6 +244,42 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
  const ps=[...Array(140)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:Math.random()*2-1,vy:2.5+Math.random()*3,r:Math.random()*6,c:cols[Math.random()*4|0]}));
  const end=Date.now()+3000;
  (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-4,-2,8,4);x.restore()});Date.now()<end?requestAnimationFrame(f):c.remove()})()}
+
+// 3D hero: loaded after first paint; any failure (offline, no WebGL) leaves the SVG ring in place.
+async function load3D(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return;
+  H3=make3D(await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'));render()}catch(e){H3=null}}
+function make3D(T){
+ const S=84,wrap=document.createElement('div'),lab=document.createElement('span');wrap.className='h3';wrap.setAttribute('role','img');
+ const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(S,S);r.localClippingEnabled=true;
+ wrap.append(r.domElement,lab);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,50);cam.position.set(0,0,6.2);
+ sc.add(new T.AmbientLight(0xffffff,1.6));const dl=new T.DirectionalLight(0xffffff,2.4);dl.position.set(2,3,4);sc.add(dl);
+ // Fill = solid copy clipped below a rising world-space plane (like liquid); shell = faint glass copy.
+ // White, not the day colour: the hero background already is the day colour, so a coloured fill would vanish.
+ const plane=new T.Plane(new T.Vector3(0,-1,0),0);
+ const fillM=new T.MeshLambertMaterial({color:0xffffff,clippingPlanes:[plane]});
+ const shellM=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.22,depthWrite:false});
+ const cyl=(rd,h)=>new T.CylinderGeometry(rd,rd,h,28),side=(g,m,x)=>{const o=new T.Mesh(g,m);o.rotation.z=Math.PI/2;o.position.x=x;return o};
+ const dumbbell=m=>{const g=new T.Group();g.add(side(cyl(.09,2.6),m,0));
+  for(const x of[-1,1])g.add(side(cyl(.62,.22),m,x*.72),side(cyl(.48,.18),m,x*.95));return g};
+ const shoe=m=>{const g=new T.Group(),add=(geo,x,y,sx,sy,sz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,0);o.scale.set(sx,sy,sz);g.add(o)};
+  add(new T.BoxGeometry(2.2,.22,.8),0,-.45,1,1,1);add(new T.SphereGeometry(.6,24,16),-.2,-.05,1.6,.85,.75);
+  add(new T.SphereGeometry(.4,20,12),.72,-.3,1.2,.6,1);add(cyl(.32,.4),-.55,.42,1,1,1);return g};
+ const M={};
+ for(const[k,f]of[['db',dumbbell],['shoe',shoe]]){const tilt=new T.Group(),spin=new T.Group(),b=f(shellM);b.scale.setScalar(1.04);
+  spin.add(f(fillM),b);tilt.add(spin);tilt.rotation.x=.35;let lo=1e9,hi=-1e9;
+  for(let a=0;a<6.3;a+=.5){spin.rotation.y=a;tilt.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(tilt,true);lo=Math.min(lo,bx.min.y);hi=Math.max(hi,bx.max.y)}
+  M[k]={o:tilt,spin,lo,hi}}
+ let kind='',cur=0,tgt=0,last=0,run=0;
+ // ~30fps; stops when hidden or unmounted, restarted by set()/wake().
+ function frame(t){if(!wrap.isConnected||document.hidden){run=0;return}requestAnimationFrame(frame);if(t-last<32)return;last=t;
+  const m=M[kind];m.spin.rotation.y=t/2400;cur+=(tgt-cur)*.15;plane.constant=m.lo+(m.hi-m.lo)*cur;r.render(sc,cam)}
+ const wake=()=>{if(!run&&kind){run=1;requestAnimationFrame(frame)}};
+ return{el:wrap,M,plane,wake,set(k,p,label){if(k!==kind){if(kind)sc.remove(M[kind].o);sc.add(M[k].o);kind=k;cur=p}
+  tgt=p;lab.textContent=Math.round(p*100)+'%';wrap.setAttribute('aria-label',label);wake()}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H3)H3.wake()});
 
 let dbp;
 const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('gymplan',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
@@ -301,9 +340,9 @@ document.addEventListener('change',async e=>{const t=e.target,f=t.files&&t.files
 $('#ov').addEventListener('click',()=>{$('#ov').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement.matches('input'))render()});
 
-render();loadPhotos().then(render);
+render();loadPhotos().then(render);(window.requestIdleCallback||setTimeout)(()=>load3D());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__grind={weekInfo,streak,dayDone,planOf,setLog:o=>{L=o;render()}};
+window.__grind={weekInfo,streak,dayDone,planOf,make3D,setLog:o=>{L=o;render()}};
 }
 </script>
 </body>
