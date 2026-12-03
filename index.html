@@ -7,22 +7,22 @@
 <meta name="apple-mobile-web-app-title" content="Grind">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm gym notebook. IDEA: a training log card. PICTURE: coloured day hero with progress ring.
-   COLOUR: per-day colours (blue legs, red push, green pull, amber cardio). TYPE: Barlow + Barlow Condensed. LAYOUT: one phone column. */
-:root{--bg:#f5f5f2;--card:#fff;--ink:#15171c;--mute:#646a73;--line:#e2e2dd;--field:#eeeee9;--ok:#1d9351;--bad:#d23f3f;--blue:#2f6fe4;--red:#df4438;--green:#1d9351;--amber:#d98d0f;color-scheme:light;
+/* VOICE: night-gym control panel. IDEA: dark device tiles with dot-matrix readouts (refs: dark AIoT dashboard + glowing nav pill).
+   COLOUR: near-black, orange = done, purple glow = selected, day colours (blue legs, red push, green pull, amber cardio) as accent glows.
+   TYPE: Doto (dot-matrix numbers/titles) + Manrope. LAYOUT: one phone column. */
+:root{--bg:#0b0b0c;--card:#141416;--card2:#1c1c1f;--ink:#ecebe8;--mute:#8b8b92;--line:#2a2a2f;--field:#1e1e21;--ok:#ff5a1f;--bad:#e5484d;
+ --blue:#4d8dff;--red:#ff5a4e;--green:#34d17a;--amber:#ffb224;--acc:#ff5a1f;--sel:#b04cff;color-scheme:dark;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#181b21;--ink:#eef0f3;--mute:#959ba5;--line:#2a2e36;--field:#22262d;--ok:#35c06f;--bad:#ef5b5b;--blue:#3f7bea;--red:#e3493d;--green:#23a25a;--amber:#d98d0f;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1115;--card:#181b21;--ink:#eef0f3;--mute:#959ba5;--line:#2a2e36;--field:#22262d;--ok:#35c06f;--bad:#ef5b5b;--blue:#3f7bea;--red:#e3493d;--green:#23a25a;--amber:#d98d0f;color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
 html{background:var(--bg)}
-body{font:16px/1.4 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);max-width:520px;margin:0 auto;padding:0 14px 110px;-webkit-tap-highlight-color:transparent;overflow-x:clip}
-h1,h2,.big b{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
+body{font:16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);max-width:520px;margin:0 auto;padding:0 14px 110px;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,.big b{font-family:Doto,system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
 button,label.btn{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 input{font:inherit;font-size:16px;color:var(--ink)}
@@ -58,10 +58,10 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
 .ring{width:66px;height:66px;flex:none}
 .ring circle{fill:none;stroke-width:6}.ring .bgc{stroke:#ffffff45}
 .ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .4s}
-.ring text{fill:#fff;font:600 15px Barlow,system-ui,sans-serif}
+.ring text{fill:#fff;font:600 15px Manrope,system-ui,sans-serif}
 .tro3 canvas{display:block;margin:0 auto 10px;touch-action:pan-y;cursor:grab}
 .h3{position:relative;width:84px;height:84px;flex:none}.h3 canvas{display:block}
-.h3 span{position:absolute;left:0;right:0;bottom:-4px;text-align:center;color:#fff;font:600 13px Barlow,system-ui,sans-serif}
+.h3 span{position:absolute;left:0;right:0;bottom:-4px;text-align:center;color:#fff;font:600 13px Manrope,system-ui,sans-serif}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
 .card h3{font-size:16px;font-weight:600}
 .sub{font-size:13px;color:var(--mute)}
@@ -104,6 +104,47 @@ nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shado
  padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 #ov img{max-width:100%;max-height:100%;border-radius:8px}
 #flash{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;z-index:9}
+/* --- Dark tile design layer --- */
+html{background:radial-gradient(120% 55% at 25% -8%,#ff7a3d26,transparent 60%),radial-gradient(70% 45% at 105% 0%,#b04cff18,transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
+body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header h1{font-size:32px;letter-spacing:.14em;font-weight:800}
+#fire{font-family:Doto,monospace;font-weight:800;font-size:19px}
+nav{background:var(--card);border:1px solid #ffffff0f;border-radius:18px;padding:4px;box-shadow:0 8px 20px #0007}
+nav button{position:relative;border-radius:14px;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+nav button[aria-selected=true]{color:#fff;background:linear-gradient(90deg,#b04cff33,#b04cff08);box-shadow:inset 0 0 0 1px #b04cff99,0 0 18px #b04cff40}
+nav button[aria-selected=true]::before{content:"";position:absolute;left:6px;top:32%;bottom:32%;width:3px;border-radius:3px;background:var(--sel);box-shadow:0 0 8px var(--sel)}
+.card,.banner,.hero.hero{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid #ffffff0d;box-shadow:0 12px 26px #0009,inset 0 1px 0 #ffffff0a}
+.card{border-radius:20px}
+.card h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:#d9d8d4}
+.card h3 .no{font-family:Doto,monospace;font-style:normal;font-weight:800;color:var(--mute);margin-right:8px}
+.set input{background:#0e0e10;border-color:var(--line);font-variant-numeric:tabular-nums}
+.c-blue{--hc:var(--blue)}.c-red{--hc:var(--red)}.c-green{--hc:var(--green)}.c-amber{--hc:var(--amber)}
+.hero.hero{color:var(--ink);border-radius:22px;background:radial-gradient(90% 130% at 100% 0%,color-mix(in srgb,var(--hc) 30%,transparent),transparent 65%),linear-gradient(180deg,var(--card2),var(--card))}
+.hero small{color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-size:12px;opacity:1}
+.hero h2{font-size:42px;font-weight:800;color:var(--hc);text-shadow:0 0 18px color-mix(in srgb,var(--hc) 55%,transparent)}
+.hero p{color:var(--mute);opacity:1}
+.ring .bgc{stroke:#ffffff50;stroke-width:3;stroke-dasharray:.1 5.4;stroke-linecap:round}
+.ring .fg{stroke:var(--hc);filter:drop-shadow(0 0 4px var(--hc))}
+.ring text,.h3 span{fill:var(--ink);color:var(--ink);font-family:Doto,monospace;font-weight:800}
+.dc.dc{background:linear-gradient(180deg,#26262a,#141416);color:var(--ink);border:1px solid #ffffff14;box-shadow:inset 0 3px 0 var(--hc),0 8px 16px #0009;opacity:.8}
+.dc span{color:var(--hc);letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700}
+.dc b{font-family:Doto,monospace;font-weight:800}
+.dc .mk{color:var(--mute)}.dc .mk.full{color:var(--ok)}.dc .mk.miss{color:var(--bad)}
+.dc.sel.sel{opacity:1;outline:0;box-shadow:inset 0 3px 0 var(--hc),inset 0 0 0 1px #b04cffbb,0 0 22px #b04cff66}
+.d.sel{background:#b04cff1f;box-shadow:inset 0 0 0 1px #b04cffaa,0 0 14px #b04cff44}
+.chip{border:1px solid var(--line)}
+.chip.on{background:#b04cff26;color:#fff;box-shadow:inset 0 0 0 1px #b04cffaa,0 0 14px #b04cff44}
+.btn{border:1px solid var(--line)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0a03;box-shadow:0 0 22px #ff5a1f44}
+.btn.ghost{border-color:transparent}
+.chk.on{--sh:#9c3410;box-shadow:0 3px 0 var(--sh),0 0 14px #ff5a1f66}
+.banner{border-radius:14px}
+.big b{font-weight:800;text-shadow:0 0 24px #ff5a1f55}
+.big .sub{letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+#rest{background:#141416ee;color:var(--ink);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#rest b{color:var(--acc);font-family:Doto,monospace;font-weight:800}
+#flash{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -174,13 +215,13 @@ function streak(t=today()){let m=monday(t),w=weekInfo(m,t),n=0;
 function last(s,id){const k=Object.keys(L).filter(k=>k<s&&L[k][id]&&L[k][id].some(z=>z.w||z.r)).sort().pop();return k&&L[k][id]}
 
 function hero(c,name,txt,pct){const C=2*Math.PI*26,p=Math.round(pct*100);
- return `<section class="hero c-${c}"><div><small>${fd(sel)}</small><h2>${name}</h2><p>${txt}</p></div><svg class="ring" data-k="${c==='amber'?'shoe':'db'}" data-p="${pct}" viewBox="0 0 66 66" role="img" aria-label="${p}% done"><circle class="bgc" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${p}%</text></svg></section>`}
+ return `<section class="hero c-${c}"><div><small>${fd(sel)}</small><h2>${name}</h2><p>${txt}</p></div><svg class="ring" data-c="${c}" data-k="${c==='amber'?'shoe':'db'}" data-p="${pct}" viewBox="0 0 66 66" role="img" aria-label="${p}% done"><circle class="bgc" cx="33" cy="33" r="26"/><circle class="fg" cx="33" cy="33" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 33 33)"/><text x="33" y="38" text-anchor="middle">${p}%</text></svg></section>`}
 
 function strengthV(p){const n=planOf(sel),x=L[sel]||{},ord=p.o||p.e.map((_,i)=>i);let dn=0;
  p.e.forEach((_,i)=>(x[n+'-'+i]||[]).forEach(z=>dn+=z.d?1:0));
  let h=hero(p.c,p.n,`${p.e.length} exercises · 2 sets to failure, ~10 reps`,dn/(p.e.length*2));
- ord.forEach(i=>{const id=n+'-'+i,[nm,u]=p.e[i],a=x[id]||[{},{}],lt=last(sel,id);
-  h+=`<div class="card ex"><h3>${nm}</h3>`;
+ ord.forEach((i,k)=>{const id=n+'-'+i,[nm,u]=p.e[i],a=x[id]||[{},{}],lt=last(sel,id);
+  h+=`<div class="card ex"><h3><i class="no">${String(k+1).padStart(2,'0')}</i>${nm}</h3>`;
   if(lt)h+=`<div class="sub">Last time: ${lt.map(z=>(z.w?esc(z.w)+' kg × ':'')+esc(z.r||'–')+(u==='s'?' s':'')).join(' · ')}</div>`;
   [0,1].forEach(j=>{const z=a[j]||{};
    h+=`<div class="set"><span class="lb">Set ${j+1}</span>${u?'':`<input data-id="${id}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="kg" value="${esc(z.w)}" aria-label="${nm} set ${j+1} weight"><span class="by">×</span>`}<input data-id="${id}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${u==='s'?'sec':'reps'}" value="${esc(z.r)}" aria-label="${nm} set ${j+1} ${u==='s'?'seconds':'reps'}"><button class="chk${z.d?' on':''}" id="c${id}-${j}" data-a="set" data-id="${id}" data-j="${j}" role="checkbox" aria-checked="${!!z.d}" aria-label="${nm} set ${j+1} done"></button></div>`});
@@ -233,7 +274,7 @@ function render(){
  $('#fire').textContent='🔥 '+streak();
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('#main').innerHTML=tab==='plan'?planV():tab==='weeks'?weeksV():photosV();
- const rg=$('.hero .ring');if(H3&&rg){rg.replaceWith(H3.el);H3.set(rg.dataset.k,+rg.dataset.p,rg.getAttribute('aria-label'))}
+ const rg=$('.hero .ring');if(H3&&rg){rg.replaceWith(H3.el);H3.set(rg.dataset.k,+rg.dataset.p,rg.getAttribute('aria-label'),rg.dataset.c)}
  const tp=$('.tro');if(TR&&tp){tp.replaceWith(TR.el);TR.set(streak())}
  const r3=$('.r3');if(r3){void r3.offsetWidth;rot=+r3.dataset.t;r3.style.transform=`translateZ(-${RAD}px) rotateY(${rot}deg)`}
  if(pulseSel){const el=document.getElementById(pulseSel);if(el)el.classList.add('pulse');pulseSel=''}}
@@ -245,9 +286,9 @@ function stopRest(){clearInterval(tInt);$('#rest').hidden=true}
 
 // Confetti only for earning a perfect week.
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#2f6fe4','#df4438','#1d9351','#d98d0f'];
+ const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#4d8dff','#ff5a4e','#34d17a','#ffb224','#ff5a1f','#b04cff'];
  c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9';document.body.appendChild(c);
- const ps=[...Array(140)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:Math.random()*2-1,vy:2.5+Math.random()*3,r:Math.random()*6,c:cols[Math.random()*4|0]}));
+ const ps=[...Array(140)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:Math.random()*2-1,vy:2.5+Math.random()*3,r:Math.random()*6,c:cols[Math.random()*6|0]}));
  const end=Date.now()+3000;
  (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-4,-2,8,4);x.restore()});Date.now()<end?requestAnimationFrame(f):c.remove()})()}
 
@@ -264,9 +305,8 @@ function make3D(T){
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,50);cam.position.set(0,0,6.2);
  sc.add(new T.AmbientLight(0xffffff,1.6));const dl=new T.DirectionalLight(0xffffff,2.4);dl.position.set(2,3,4);sc.add(dl);
  // Fill = solid copy clipped below a rising world-space plane (like liquid); shell = faint glass copy.
- // White, not the day colour: the hero background already is the day colour, so a coloured fill would vanish.
  const plane=new T.Plane(new T.Vector3(0,-1,0),0);
- const fillM=new T.MeshLambertMaterial({color:0xffffff,clippingPlanes:[plane]});
+ const fillM=new T.MeshLambertMaterial({color:0xffffff,clippingPlanes:[plane]}),HEX={blue:0x4d8dff,red:0xff5a4e,green:0x34d17a,amber:0xffb224};
  const shellM=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.22,depthWrite:false});
  const cyl=(rd,h)=>new T.CylinderGeometry(rd,rd,h,28),side=(g,m,x)=>{const o=new T.Mesh(g,m);o.rotation.z=Math.PI/2;o.position.x=x;return o};
  const dumbbell=m=>{const g=new T.Group();g.add(side(cyl(.09,2.6),m,0));
@@ -284,7 +324,7 @@ function make3D(T){
  function frame(t){if(!wrap.isConnected||document.hidden){run=0;return}requestAnimationFrame(frame);if(t-last<32)return;last=t;
   const m=M[kind];m.spin.rotation.y=t/2400;cur+=(tgt-cur)*.15;plane.constant=m.lo+(m.hi-m.lo)*cur;r.render(sc,cam)}
  const wake=()=>{if(!run&&kind){run=1;requestAnimationFrame(frame)}};
- return{el:wrap,M,plane,wake,set(k,p,label){if(k!==kind){if(kind)sc.remove(M[kind].o);sc.add(M[k].o);kind=k;cur=p}
+ return{el:wrap,M,plane,wake,set(k,p,label,c){fillM.color.setHex(HEX[c]||0xffffff);if(k!==kind){if(kind)sc.remove(M[kind].o);sc.add(M[k].o);kind=k;cur=p}
   tgt=p;lab.textContent=Math.round(p*100)+'%';wrap.setAttribute('aria-label',label);wake()}}}
 // Streak trophy: one block per perfect week. New blocks since the last visit drop in with a bounce.
 function makeTrophy(T){
@@ -293,8 +333,8 @@ function makeTrophy(T){
  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,HT);el.append(r.domElement);
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,W/HT,.1,300),stack=new T.Group();
  sc.add(new T.AmbientLight(0xffffff,1.4),stack);const dl=new T.DirectionalLight(0xffffff,2.2);dl.position.set(3,6,4);sc.add(dl);
- const base=new T.Mesh(new T.CylinderGeometry(1.4,1.6,.3,40),new T.MeshLambertMaterial({color:0x5a606b}));base.position.y=-.15;stack.add(base);
- const geo=new T.BoxGeometry(1.6,.42,1.6),cols=[0x2f6fe4,0xdf4438,0x1d9351,0xd98d0f].map(c=>new T.MeshLambertMaterial({color:c}));
+ const base=new T.Mesh(new T.CylinderGeometry(1.4,1.6,.3,40),new T.MeshLambertMaterial({color:0x2a2a2f}));base.position.y=-.15;stack.add(base);
+ const geo=new T.BoxGeometry(1.6,.42,1.6),cols=[0x4d8dff,0xff5a4e,0x34d17a,0xffb224].map(c=>new T.MeshLambertMaterial({color:c}));
  const BH=.46,MAX=40,SK='gymplan.trophy',blocks=[],drops=[];let spin=0,vel=.01,drag=null,last=0,run=0;
  const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
  const fit=n=>{const h=Math.max(1.6,n*BH+.4);cam.position.set(0,h*.5+1.6,Math.max(6.5,h*1.45+2));cam.lookAt(0,h*.42,0)};
